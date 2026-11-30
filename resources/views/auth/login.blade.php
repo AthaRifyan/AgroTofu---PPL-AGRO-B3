@@ -70,7 +70,8 @@
                 <input id="remember_me" type="checkbox" name="remember" class="h-5 w-5 rounded-tm-sm border-outline text-secondary shadow-sm focus:ring-2 focus:ring-secondary focus:ring-offset-0">
                 <span class="text-label-md text-on-surface-variant">Ingat saya di perangkat ini</span>
             </label> -->
-
+            
+        <div class="flex justify-end">
             @if (Route::has('password.request'))
                 <a href="{{ route('password.request') }}"
                    class="shrink-0 rounded-tm-sm text-label-md text-secondary transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">

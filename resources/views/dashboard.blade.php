@@ -27,12 +27,12 @@
             </p>
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2 lg:self-start">
-            @if ($kelola)
+            <!-- @if ($kelola)
                 <x-btn :href="route('produksi.create')" icon="add"> Jadwalkan produksi </x-btn>
-            @endif
+            @endif -->
 
             @if ($kasirOk)
-                <x-btn :href="route('penjualan.create')" :variant="$kelola ? 'secondary' : 'primary'" icon="point_of_sale" >
+                <x-btn :href="route('penjualan.create')" variant="primary" icon="point_of_sale">
                     Transaksi baru
                 </x-btn>
             @endif
@@ -44,7 +44,7 @@
             @endunless
 
             @if ($user->hasRole('admin'))
-                <x-btn :href="route('admin.register.create')" variant="secondary" icon="person" >
+                <x-btn :href="route('admin.register.create')" variant="primary" icon="person">
                     Tambah pengguna
                 </x-btn>
             @endif

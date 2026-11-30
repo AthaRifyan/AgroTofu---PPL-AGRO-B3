@@ -6,6 +6,7 @@
         'secondary' => 'bg-surface-container-lowest text-on-surface shadow-sm hover:bg-surface-container',
         'danger'    => 'bg-error text-on-error shadow-sm hover:bg-error/90',
         'ghost'     => 'text-secondary hover:bg-surface-container-high',
+        'orange'    => 'bg-orange-500 text-white shadow-sm hover:bg-orange-600 active:bg-orange-700',
     ];
     $sizes = ['sm' => 'px-3 py-1.5 text-label-md', 'md' => 'px-5 py-3 text-label-lg'];
     $classes = 'inline-flex items-center justify-center gap-2 rounded-tm-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 '
