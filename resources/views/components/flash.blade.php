@@ -1,5 +1,5 @@
 @if (session('success') || session('error'))
-    <div class="mb-4 space-y-2">
+    <div class="mb-4 space-y-2 animate-fade-up">
         @if (session('success'))
             <div x-data="{ show: true }" x-show="show" x-transition class="flex items-start gap-2 rounded-tm-md bg-tertiary-fixed px-4 py-3 text-label-md text-on-tertiary-fixed" role="status">
                 <x-icon name="check_circle" class="shrink-0 text-[18px]" />

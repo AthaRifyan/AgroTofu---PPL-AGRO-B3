@@ -39,7 +39,7 @@
                         <x-btn :href="route('suppliers.edit', $s)" variant="secondary" size="sm" icon="edit">Ubah</x-btn>
                         <form method="POST" action="{{ route('suppliers.destroy', $s) }}" onsubmit="return confirm('Hapus supplier ini?')">
                             @csrf @method('DELETE')
-                            <x-btn variant="ghost" size="sm" icon="delete" aria-label="Hapus {{ $s->nama }}">Hapus</x-btn>
+                            <x-btn variant="secondary-danger" size="sm" icon="delete" aria-label="Hapus {{ $s->nama }}">Hapus</x-btn>
                         </form>
                     </div>
                 </div>

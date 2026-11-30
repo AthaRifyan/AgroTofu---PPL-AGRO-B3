@@ -15,10 +15,11 @@
         @include('layouts.navigation')
 
         <div class="lg:pl-72">
-            <main class="mx-auto w-full max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-28">
+            <main class="mx-auto w-full max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-28
+                animate-fade-in">
                 {{-- Slot $header tetap didukung untuk halaman lama --}}
                 @isset($header)
-                    <div class="mb-5 text-headline-md text-on-surface">{{ $header }}</div>
+                    <div class="mb-5 text-headline-md text-on-surface animate-fade-up">{{ $header }}</div>
                 @endisset
 
                 <x-flash />

@@ -220,7 +220,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <x-btn
-                                        variant="ghost"
+                                        variant="secondary-danger"
                                         size="sm"
                                         icon="delete"
                                     >

@@ -3,7 +3,7 @@
 {{-- Tombol kirim dengan spinner. Form induknya harus punya:
      x-data="{ loading: false }" x-on:submit="loading = true" x-on:pageshow.window="loading = false"
      Kondisi disabled bisa diganti dengan atribut x-bind:disabled="..." --}}
-<x-primary-button {{ $attributes->merge(['class' => 'w-full', 'x-bind:disabled' => 'loading']) }}>
+<x-primary-button {{ $attributes->merge(['class' => 'w-auto', 'x-bind:disabled' => 'loading']) }}>
     <span x-show="! loading" class="inline-flex items-center gap-2">
         <span>{{ $slot }}</span>
         @if ($icon)

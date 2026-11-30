@@ -15,11 +15,12 @@
         <div class="flex min-h-screen flex-col lg:flex-row">
 
             {{-- PANEL KIRI: brand & ringkasan fitur (hanya tampil di layar lebar) --}}
-            <aside class="relative hidden overflow-hidden bg-surface-container-low p-14 lg:flex lg:w-[52%] lg:flex-col lg:justify-between">
+            <aside class="relative hidden overflow-hidden bg-surface-container-low p-14 lg:flex lg:w-[52%] lg:flex-col lg:justify-between
+                animate-slide-left">
                 <div class="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-primary-container/20 blur-3xl"></div>
                 <div class="pointer-events-none absolute bottom-10 right-4 h-80 w-80 rounded-full bg-secondary-container/15 blur-3xl"></div>
 
-                <div class="relative z-10 flex items-center gap-3">
+                <div class="relative z-10 flex items-center gap-3 animate-pop delay-200">
                     <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-primary-container text-on-surface shadow-sm">
                         <x-icon name="grain" />
                     </div>
@@ -29,7 +30,7 @@
                     </div>
                 </div>
 
-                <div class="relative z-10 my-10 w-full max-w-lg">
+                <div class="relative z-10 my-10 w-full max-w-lg animate-fade-up delay-300">
                     <h2 class="text-headline-md tracking-tight text-on-surface">
                         Kelola produksi tahu dari bahan baku sampai penjualan
                     </h2>
@@ -38,21 +39,21 @@
                     </p>
 
                     <ul class="mt-6 divide-y divide-outline-variant/40 overflow-hidden rounded-tm-md bg-surface-container shadow-xl">
-                        <li class="flex items-start gap-3 p-4">
+                        <li class="flex items-start gap-3 p-4 animate-fade-up delay-400">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-tm-md bg-surface-container-lowest text-secondary shadow-sm"><x-icon name="inventory_2" class="text-[22px]" /></span>
                             <div>
                                 <div class="text-label-lg text-on-surface">Bahan baku dan stok</div>
                                 <div class="text-body-sm text-on-surface-variant">Pantau stok kedelai, supplier, dan peringatan stok menipis.</div>
                             </div>
                         </li>
-                        <li class="flex items-start gap-3 p-4">
+                        <li class="flex items-start gap-3 p-4 animate-fade-up" style="animation-delay:500ms">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-tm-md bg-surface-container-lowest text-secondary shadow-sm"><x-icon name="factory" class="text-[22px]" /></span>
                             <div>
                                 <div class="text-label-lg text-on-surface">Produksi</div>
                                 <div class="text-body-sm text-on-surface-variant">Jadwalkan batch dan catat setiap tahap sampai hasil akhir.</div>
                             </div>
                         </li>
-                        <li class="flex items-start gap-3 p-4">
+                        <li class="flex items-start gap-3 p-4 animate-fade-up" style="animation-delay:600ms">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-tm-md bg-surface-container-lowest text-secondary shadow-sm"><x-icon name="point_of_sale" class="text-[22px]" /></span>
                             <div>
                                 <div class="text-label-lg text-on-surface">Penjualan</div>
@@ -62,23 +63,16 @@
                     </ul>
                 </div>
 
-                <div class="relative z-10 flex items-center gap-2 text-label-md text-on-surface-variant">
+                <div class="relative z-10 flex items-center gap-2 text-label-md text-on-surface-variant animate-fade-up" style="animation-delay:650ms">
                     <x-icon name="verified_user" class="text-[18px]" />
                     <span>Untuk admin, manajer, karyawan, dan kasir</span>
                 </div>
             </aside>
 
             {{-- PANEL KANAN: konten halaman (form login, dll.) --}}
-            <main class="auth flex w-full flex-col items-center justify-center px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-12 lg:w-[48%] lg:p-16">
+            <main class="auth flex w-full flex-col items-center justify-center px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-12 lg:w-[48%] lg:p-16
+                animate-slide-right">
                 <div class="w-full max-w-md">
-                    {{-- Brand ringkas untuk layar kecil (di desktop brand ada di panel kiri) --}}
-                    <div class="mb-8 flex items-center gap-3 lg:hidden">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-primary-container text-on-surface shadow-sm">
-                            <x-icon name="grain" />
-                        </div>
-                        <div class="text-headline-sm tracking-tight text-on-surface">AgroTofu <span class="text-secondary">AI</span></div>
-                    </div>
-
                     {{ $slot }}
                 </div>
             </main>

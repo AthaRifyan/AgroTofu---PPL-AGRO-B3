@@ -35,7 +35,7 @@
                         <x-btn :href="route('produk.edit', $p)" variant="secondary" size="sm" icon="edit">Ubah</x-btn>
                         <form method="POST" action="{{ route('produk.destroy', $p) }}" onsubmit="return confirm('Hapus produk ini?')">
                             @csrf @method('DELETE')
-                            <x-btn variant="ghost" size="sm" icon="delete" aria-label="Hapus {{ $p->nama }}">Hapus</x-btn>
+                            <x-btn variant="secondary-danger" size="sm" icon="delete" aria-label="Hapus {{ $p->nama }}">Hapus</x-btn>
                         </form>
                     </div>
                 </div>

@@ -2,6 +2,92 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
+/* ============================================================
+   NPROGRESS — loading bar saat navigasi antar halaman
+   Implementasi ringan tanpa library tambahan.
+   ============================================================ */
+const NProgress = (() => {
+    let bar = null, timer = null, current = 0, started = false;
+
+    function create() {
+        if (bar) return;
+        bar = document.createElement('div');
+        bar.id = 'nprogress';
+        bar.innerHTML = '<div class="bar"><div class="peg"></div></div>';
+        document.body.appendChild(bar);
+    }
+
+    function set(n) {
+        current = Math.min(Math.max(n, 0.08), 1);
+        const b = bar?.querySelector('.bar');
+        if (b) {
+            b.style.transition = current === 1 ? 'width 0.1s ease' : 'width 0.2s ease';
+            b.style.width = (current * 100) + '%';
+            b.style.opacity = '1';
+        }
+    }
+
+    function start() {
+        if (started) return;
+        started = true; current = 0;
+        create(); set(0.1);
+        timer = setInterval(() => {
+            if (current < 0.75) set(current + (0.75 - current) * 0.15 + 0.01);
+        }, 200);
+    }
+
+    function done() {
+        clearInterval(timer); timer = null; started = false;
+        set(1);
+        setTimeout(() => {
+            const b = bar?.querySelector('.bar');
+            if (b) { b.style.opacity = '0'; b.style.transition = 'opacity 0.3s'; }
+            setTimeout(() => { bar?.remove(); bar = null; }, 350);
+        }, 100);
+    }
+
+    return { start, done };
+})();
+
+/* Aktifkan bar saat klik link biasa (bukan target="_blank" / download / anchor) */
+document.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    if (a.target === '_blank' || a.download || a.href?.startsWith('#') ||
+        a.href?.startsWith('mailto:') || a.href?.startsWith('javascript:')) return;
+    // Jangan jalankan kalau beda origin
+    try { if (new URL(a.href).origin !== location.origin) return; } catch { return; }
+    NProgress.start();
+});
+
+/* Bar selesai saat halaman baru sudah load (pageshow agar back/forward juga clean) */
+window.addEventListener('pageshow', () => NProgress.done());
+/* Kalau navigasi dibatalkan (tombol back cepat), tetap done */
+window.addEventListener('popstate', () => NProgress.done());
+
+/* Aktifkan bar saat form di-submit (kecuali yg sudah punya loading state sendiri) */
+document.addEventListener('submit', (e) => {
+    if (!e.target.closest('[x-data]')) NProgress.start();
+}, true);
+
+/* ============================================================
+   RIPPLE EFFECT — tombol lebih terasa "dipencet"
+   Tambahkan class .btn-ripple ke elemen mana saja.
+   ============================================================ */
+document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.btn-ripple');
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.6;
+    const x = e.clientX - rect.left - size / 2;
+    const y = e.clientY - rect.top - size / 2;
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`;
+    btn.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+});
+
 const rupiah = (v) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(v) || 0));
 
 /**

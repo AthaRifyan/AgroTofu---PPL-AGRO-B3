@@ -1,5 +1,5 @@
 <section>
-    <header>
+    <header class="mb-6">
         <h2 class="text-headline-sm text-on-surface">Informasi profil</h2>
         <p class="mt-1 text-body-md text-on-surface-variant">Ubah nama dan alamat email akun Anda.</p>
     </header>
@@ -8,17 +8,23 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 flex flex-col gap-5"
+    <form method="post" action="{{ route('profile.update') }}" class="flex flex-col gap-5"
           x-data="{ loading: false }" x-on:submit="loading = true" x-on:pageshow.window="loading = false">
         @csrf
         @method('patch')
 
         <x-field name="name" label="Nama lengkap">
-            <x-text-input id="name" name="name" type="text" icon="person" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+            <x-text-input id="name" name="name" type="text" icon="person"
+                :value="old('name', $user->name)"
+                class="w-full"
+                required autofocus autocomplete="name" />
         </x-field>
 
         <x-field name="email" label="Email">
-            <x-text-input id="email" name="email" type="email" icon="mail" :value="old('email', $user->email)" required autocomplete="username" />
+            <x-text-input id="email" name="email" type="email" icon="mail"
+                :value="old('email', $user->email)"
+                class="w-full"
+                required autocomplete="username" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <p class="mt-1 text-body-sm text-on-surface-variant">
@@ -32,12 +38,16 @@
             @endif
         </x-field>
 
-        <div class="flex items-center gap-4">
-            <x-submit-button class="w-auto" icon="save" loading-text="Menyimpan…">Simpan perubahan</x-submit-button>
+        <div class="flex items-center justify-end gap-3">
+            <x-submit-button icon="save" loading-text="Menyimpan…">
+                Simpan perubahan
+            </x-submit-button>
 
             @if (session('status') === 'profile-updated')
                 <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2500)"
-                   class="flex items-center gap-1 text-label-md text-on-surface-variant"><x-icon name="check_circle" class="text-[18px] text-secondary" /> Tersimpan</p>
+                   class="flex items-center gap-1 text-label-md text-on-surface-variant">
+                    <x-icon name="check_circle" class="text-[18px] text-secondary" /> Tersimpan
+                </p>
             @endif
         </div>
     </form>

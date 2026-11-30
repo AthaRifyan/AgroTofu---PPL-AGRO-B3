@@ -9,7 +9,8 @@
 
 <x-app-layout>
     {{-- Hero --}}
-    <div class="mb-6 flex flex-col justify-between gap-4 rounded-tm-md bg-surface-container-low p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center">
+    <div class="mb-6 flex flex-col justify-between gap-4 rounded-tm-md bg-surface-container-low p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center
+        animate-fade-up">
         <div class="max-w-2xl">
             <div class="mb-1 inline-flex items-center gap-1.5 text-label-md text-primary">
                 <span class="h-2 w-2 animate-ping rounded-full bg-secondary-container"></span>
@@ -52,7 +53,7 @@
     </div>
 
     {{-- Ringkasan angka --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 animate-fade-up delay-100">
         @isset($penjualanHariIni)
             <x-stat-card icon="point_of_sale" label="Penjualan hari ini" tone="primary" :href="route('penjualan.index', ['tanggal' => today()->toDateString()])">
                 <x-money :value="$penjualanHariIni" />
@@ -83,7 +84,7 @@
         @endif
     </div>
 
-    <div class="mt-6 grid gap-4 lg:grid-cols-3">
+    <div class="mt-6 grid gap-4 lg:grid-cols-3 animate-fade-up delay-200">
         {{-- Stok produk (tabel) --}}
         <x-card class="!p-0 overflow-hidden lg:col-span-2">
             <div class="flex items-center justify-between px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
