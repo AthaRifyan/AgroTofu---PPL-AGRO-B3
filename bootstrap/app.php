@@ -1,5 +1,4 @@
 <?php
-// bootstrap/app.php
 
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
@@ -16,13 +15,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+
+        // Mempercayai reverse proxy Railway
+        $middleware->trustProxies(at: '*');
+
+        // Registrasi middleware aliases
         $middleware->alias([
             'role'               => RoleMiddleware::class,
             'permission'         => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'aktif'              => EnsureUserIsActive::class,
         ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
-    })->create();
+    })
+    ->create();
