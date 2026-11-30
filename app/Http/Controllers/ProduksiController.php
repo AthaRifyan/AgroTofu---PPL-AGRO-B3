@@ -209,6 +209,7 @@ class ProduksiController extends Controller
     /**
      * Upload gambar dan jalankan prediksi YOLO + Random Forest.
      */
+
     public function prediksiAi(
         Request $request,
         Produksi $produksi
@@ -230,6 +231,12 @@ class ProduksiController extends Controller
         );
 
         $v = $request->validate([
+            'berat_scan_kg' => [
+                'required',
+                'numeric',
+                'gt:0',
+            ],
+
             'images' => [
                 'required',
                 'array',
@@ -245,6 +252,10 @@ class ProduksiController extends Controller
                 'max:10240',
             ],
         ], [
+            'berat_scan_kg.required' => 'Masukkan berat kedelai untuk scan ini.',
+            'berat_scan_kg.numeric' => 'Berat scan harus berupa angka.',
+            'berat_scan_kg.gt' => 'Berat scan harus lebih dari nol.',
+
             'images.required' => 'Upload minimal satu foto kedelai.',
             'images.min' => 'Upload minimal satu foto kedelai.',
             'images.max' => 'Jumlah foto melebihi batas yang diizinkan.',
@@ -255,7 +266,7 @@ class ProduksiController extends Controller
         try {
             $prediksi = $this->ai->jalankan(
                 $produksi,
-                (float) $produksi->berat_kedelai_kg,
+                (float) $v['berat_scan_kg'],
                 $v['images'],
                 (int) $request->user()->id
             );
@@ -263,17 +274,30 @@ class ProduksiController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        // Hitung akumulasi semua scan pada batch ini.
+        $totalBerat = (float) $produksi->prediksiAi()
+            ->sum('berat_kedelai_kg');
+
+        $totalHasilTahu = (float) $produksi->prediksiAi()
+            ->sum('hasil_tahu_kg');
+
+        $totalDurasi = (int) $produksi->prediksiAi()
+            ->sum('waktu_memasak_menit');
+
         return back()->with(
             'success',
             sprintf(
-                'Prediksi berhasil. Good %.2f%%, Bad %.2f%%, estimasi tahu %.2f kg, dan estimasi pemasakan %s.',
-                $prediksi->good_percent,
-                $prediksi->bad_percent,
-                $prediksi->hasil_tahu_kg,
-                PrediksiAi::label($prediksi->waktu_memasak_menit)
+                'Scan berhasil. Berat scan: %.2f kg. Total scan: %.2f dari %.2f kg. Akumulasi prediksi tahu: %.2f kg dan pemasakan: %s.',
+                $prediksi->berat_kedelai_kg,
+                $totalBerat,
+                $produksi->berat_kedelai_kg,
+                $totalHasilTahu,
+                PrediksiAi::label($totalDurasi)
             )
         );
     }
+
+    
 
     /**
      * Simpan hasil aktual dan selesaikan batch.
@@ -321,7 +345,7 @@ class ProduksiController extends Controller
             ],
 
             'hasil.*.jumlah_baik' => [
-                'required',
+                'nullable',
                 'numeric',
                 'min:0',
             ],
@@ -331,6 +355,7 @@ class ProduksiController extends Controller
                 'numeric',
                 'min:0',
             ],
+
         ], [
             'hasil.required' => 'Masukkan hasil produksi.',
             'hasil.min' => 'Masukkan minimal satu hasil produksi.',

@@ -16,7 +16,11 @@ class PrediksiAiService
     }
 
     /**
-     * Prediksi satu batch menggunakan seluruh berat kedelai batch.
+     * Menjalankan prediksi untuk satu kali scan kedelai.
+     *
+     * Setiap scan disimpan sebagai record PrediksiAi tersendiri.
+     * Berat, hasil tahu, dan durasi dapat dijumlahkan untuk mendapatkan
+     * total prediksi seluruh batch.
      *
      * @param array<int, \Illuminate\Http\UploadedFile> $files
      */
@@ -38,11 +42,17 @@ class PrediksiAiService
             );
         }
 
-        $beratTercatat = (float) $produksi->berat_kedelai_kg;
+        $beratBatch = (float) $produksi->berat_kedelai_kg;
 
-        if ($berat <= 0 || abs($berat - $beratTercatat) > 0.01) {
+        if ($berat <= 0) {
             throw new DomainException(
-                'Berat prediksi harus sama dengan total berat kedelai pada batch.'
+                'Berat kedelai untuk scan harus lebih dari nol.'
+            );
+        }
+
+        if ($beratBatch <= 0) {
+            throw new DomainException(
+                'Berat kedelai batch tidak valid.'
             );
         }
 
@@ -52,12 +62,27 @@ class PrediksiAiService
             );
         }
 
-        // Panggil Flask di luar transaksi database.
-        $hasil = $this->client->prediksi($beratTercatat, $files);
+        // Pemeriksaan awal agar tidak memanggil AI jika berat sudah melebihi batch.
+        $totalBeratSebelumnya = (float) $produksi->prediksiAi()
+            ->sum('berat_kedelai_kg');
+
+        if (($totalBeratSebelumnya + $berat) > ($beratBatch + 0.01)) {
+            $sisaBerat = max(0, $beratBatch - $totalBeratSebelumnya);
+
+            throw new DomainException(
+                'Berat scan melebihi sisa kedelai batch. Sisa berat yang belum discan: ' .
+                number_format($sisaBerat, 2, ',', '.') . ' kg.'
+            );
+        }
+
+        // Kirim berat scan ini, bukan total berat seluruh batch.
+        // Pemanggilan AI dilakukan di luar transaksi database.
+        $hasil = $this->client->prediksi($berat, $files);
 
         return DB::transaction(function () use (
             $produksi,
-            $beratTercatat,
+            $berat,
+            $beratBatch,
             $files,
             $hasil,
             $userId
@@ -75,11 +100,26 @@ class PrediksiAiService
                 );
             }
 
+            // Hitung ulang di dalam transaksi untuk menghindari scan bersamaan
+            // yang menyebabkan total berat melebihi berat batch.
+            $totalBeratTersimpan = (float) $batch->prediksiAi()
+                ->sum('berat_kedelai_kg');
+
+            if (($totalBeratTersimpan + $berat) > ($beratBatch + 0.01)) {
+                $sisaBerat = max(0, $beratBatch - $totalBeratTersimpan);
+
+                throw new DomainException(
+                    'Scan tidak dapat disimpan karena beratnya melebihi sisa kedelai batch. Sisa berat: ' .
+                    number_format($sisaBerat, 2, ',', '.') . ' kg.'
+                );
+            }
+
             return PrediksiAi::create([
                 'produksi_id' => $batch->id,
                 'user_id' => $userId,
 
-                'berat_kedelai_kg' => $beratTercatat,
+                // Berat untuk scan ini saja.
+                'berat_kedelai_kg' => $berat,
                 'jumlah_gambar' => count($files),
 
                 'good_percent' =>

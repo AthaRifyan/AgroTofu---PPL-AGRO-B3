@@ -9,12 +9,23 @@
         && $pemilik
         && $status === 'berjalan';
 
-    // Ambil prediksi AI terbaru.
+    // Prediksi terbaru untuk detail hasil scan terakhir.
     $prediksi = $produksi->prediksiAi
         ->sortByDesc('created_at')
         ->first();
 
-    $durasiMasakPrediksi = $prediksi?->waktu_memasak_menit ?? null;
+    // Akumulasi seluruh scan dalam satu batch.
+    $totalBeratScan = (float) $produksi->prediksiAi->sum('berat_kedelai_kg');
+    $totalHasilTahuPrediksi = (float) $produksi->prediksiAi->sum('hasil_tahu_kg');
+    $durasiMasakPrediksi = $produksi->prediksiAi->isNotEmpty()
+        ? (int) $produksi->prediksiAi->sum('waktu_memasak_menit')
+        : null;
+
+    $beratBatch = (float) $produksi->berat_kedelai_kg;
+    $sisaBeratScan = max(0, $beratBatch - $totalBeratScan);
+    $persentaseScan = $beratBatch > 0
+        ? min(100, ($totalBeratScan / $beratBatch) * 100)
+        : 0;
 
     $durasiNonMasakEstimasi =
         $produksi->durasi_non_masak_estimasi_menit ?? 0;
@@ -149,8 +160,8 @@
             {{-- ESTIMASI NON PEMASAKAN --}}
             <div class="rounded-tm-md bg-surface-container-low p-4">
                 <div class="flex items-center gap-2">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                        <x-icon name="schedule" class="h-5 w-5" />
+                    <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                        <x-icon name="schedule" class="h-6 w-6" />
                     </div>
 
                     <p class="text-body-sm text-on-surface-variant">
@@ -189,8 +200,8 @@
             {{-- TOTAL ESTIMASI --}}
             <div class="rounded-tm-md border border-primary/20 bg-primary-container/40 p-4 sm:col-span-2">
                 <div class="flex items-center gap-2">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-tm-md bg-primary text-on-primary">
-                        <x-icon name="schedule" class="h-5 w-5" />
+                    <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-primary text-on-primary">
+                        <x-icon name="schedule" class="h-6 w-6" />
                     </div>
 
                     <div>
@@ -217,8 +228,8 @@
             @if ($produksi->durasi_total_aktual_menit !== null)
                 <div class="rounded-tm-md border border-tertiary/20 bg-tertiary-fixed p-4 sm:col-span-2">
                     <div class="flex items-center gap-2">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-tm-md bg-tertiary text-on-tertiary">
-                            <x-icon name="check_circle" class="h-5 w-5" />
+                        <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-tertiary text-on-tertiary">
+                            <x-icon name="check_circle" class="h-6 w-6" />
                         </div>
 
                         <div>
@@ -308,7 +319,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-2">
                                         <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                                            <x-icon name="inventory_2" class="h-4 w-4" />
+                                            <x-icon name="inventory_2" class="h-6 w-6" />
                                         </div>
                                         <span class="font-semibold text-on-surface">{{ $bahan->nama }}</span>
                                     </div>
@@ -356,6 +367,30 @@
                 @csrf
 
                 <div class="rounded-tm-md border border-outline-variant bg-surface-container-low p-4">
+
+                    <div class="mb-4">
+                        <x-field
+                            name="berat_scan_kg"
+                            label="Berat kedelai untuk scan ini (kg)"
+                        >
+                            <x-text-input
+                                id="berat_scan_kg"
+                                name="berat_scan_kg"
+                                type="number"
+                                min="0.01"
+                                max="{{ $sisaBeratScan }}"
+                                step="0.01"
+                                required
+                                :value="old('berat_scan_kg')"
+                                placeholder="Contoh: 4"
+                            />
+                        </x-field>
+                        <p class="mt-1 text-xs text-on-surface-variant">
+                            Total batch {{ number_format($beratBatch, 2, ',', '.') }} kg.
+                            Sudah dipindai {{ number_format($totalBeratScan, 2, ',', '.') }} kg.
+                            Sisa {{ number_format($sisaBeratScan, 2, ',', '.') }} kg.
+                        </p>
+                    </div>
 
                     <div class="mb-4">
                         <div class="flex items-center gap-3">
@@ -613,7 +648,6 @@
 
 
                 <x-submit-button
-                    icon="auto_awesome"
                     loading-text="Memproses gambar..."
                 >
                     Jalankan Prediksi AI
@@ -624,14 +658,53 @@
         @endif
 
 
+        {{-- AKUMULASI SELURUH SCAN --}}
+        @if ($produksi->prediksiAi->isNotEmpty())
+            <div class="mt-5 border-t border-outline-variant pt-5">
+                <h3 class="mb-3 font-bold text-on-surface">Akumulasi prediksi seluruh scan</h3>
+
+                <div class="mb-3 rounded-tm-md border border-outline-variant bg-surface-container-low p-4">
+                    <div class="mb-2 flex items-center justify-between gap-3 text-sm">
+                        <span class="text-on-surface-variant">Berat kedelai dipindai</span>
+                        <strong class="text-on-surface">
+                            {{ number_format($totalBeratScan, 2, ',', '.') }} / {{ number_format($beratBatch, 2, ',', '.') }} kg
+                        </strong>
+                    </div>
+                    <div class="h-2.5 overflow-hidden rounded-full bg-surface-container-high">
+                        <div class="h-full rounded-full bg-primary" style="width: {{ $persentaseScan }}%"></div>
+                    </div>
+                    <p class="mt-2 text-xs text-on-surface-variant">
+                        {{ number_format($persentaseScan, 1, ',', '.') }}% telah dipindai · Sisa {{ number_format($sisaBeratScan, 2, ',', '.') }} kg
+                    </p>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-3">
+                    <div class="rounded-tm-md border border-outline-variant p-4">
+                        <p class="text-xs text-on-surface-variant">Total berat scan</p>
+                        <p class="mt-1 text-xl font-bold text-on-surface">{{ number_format($totalBeratScan, 2, ',', '.') }} kg</p>
+                    </div>
+                    <div class="rounded-tm-md border border-outline-variant p-4">
+                        <p class="text-xs text-on-surface-variant">Akumulasi estimasi tahu</p>
+                        <p class="mt-1 text-xl font-bold text-on-surface">{{ number_format($totalHasilTahuPrediksi, 2, ',', '.') }} kg</p>
+                    </div>
+                    <div class="rounded-tm-md border border-outline-variant p-4">
+                        <p class="text-xs text-on-surface-variant">Akumulasi estimasi pemasakan</p>
+                        <p class="mt-1 text-xl font-bold text-on-surface">
+                            {{ \App\Models\PrediksiAi::label($durasiMasakPrediksi) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- HASIL PREDIKSI TERBARU --}}
         @if ($prediksi)
 
             <div class="mt-5 border-t border-outline-variant pt-5">
 
                 <div class="mb-4 flex items-center gap-3">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-tm-md bg-primary-container text-on-primary-container">
-                        <x-icon name="schedule" class="h-5 w-5" />
+                    <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-primary-container text-on-primary-container">
+                        <x-icon name="schedule" class="h-6 w-6" />
                     </div>
 
                     <div>
@@ -712,6 +785,10 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
+                            <tr class="bg-surface-container-low/50">
+                                <td class="px-4 py-3 text-on-surface-variant">Berat kedelai pada scan ini</td>
+                                <td class="px-4 py-3 text-right font-semibold text-on-surface">{{ number_format($prediksi->berat_kedelai_kg, 2) }} kg</td>
+                            </tr>
                             <tr class="bg-surface">
                                 <td class="px-4 py-3 text-on-surface-variant">Jumlah gambar dianalisis</td>
                                 <td class="px-4 py-3 text-right font-semibold text-on-surface">{{ $prediksi->jumlah_gambar }} foto</td>
@@ -774,8 +851,8 @@
             <div class="mt-5 border-t border-outline-variant pt-5">
 
                 <div class="mb-3 flex items-center gap-2">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                        <x-icon name="schedule" class="h-5 w-5" />
+                    <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                        <x-icon name="schedule" class="h-6 w-6" />
                     </div>
 
                     <h3 class="font-bold text-on-surface">
@@ -788,6 +865,7 @@
                         <thead>
                             <tr class="border-b border-outline-variant bg-surface-container-low text-left">
                                 <th class="px-4 py-3 font-semibold text-on-surface-variant">Waktu</th>
+                                <th class="px-4 py-3 text-right font-semibold text-on-surface-variant">Berat Scan</th>
                                 <th class="px-4 py-3 text-center font-semibold text-on-surface-variant">Foto</th>
                                 <th class="px-4 py-3 text-center font-semibold text-on-surface-variant">Good</th>
                                 <th class="px-4 py-3 text-center font-semibold text-on-surface-variant">Bad</th>
@@ -803,6 +881,9 @@
                                             {{ $riwayat->created_at->translatedFormat('d M Y') }}
                                         </p>
                                         <p class="text-xs text-on-surface-variant">{{ $riwayat->created_at->format('H:i') }}</p>
+                                    </td>
+                                    <td class="px-4 py-3 text-right font-semibold text-on-surface">
+                                        {{ number_format($riwayat->berat_kedelai_kg, 2, ',', '.') }} kg
                                     </td>
                                     <td class="px-4 py-3 text-center text-on-surface">{{ $riwayat->jumlah_gambar }}</td>
                                     <td class="px-4 py-3 text-center font-semibold text-green-600">
@@ -865,8 +946,8 @@
                 {{-- DURASI AKTUAL --}}
                 <div>
                     <div class="mb-3 flex items-center gap-2">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-tm-md bg-primary-container text-on-primary-container">
-                            <x-icon name="schedule" class="h-5 w-5" />
+                        <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-primary-container text-on-primary-container">
+                            <x-icon name="schedule" class="h-6 w-6" />
                         </div>
 
                         <div>
@@ -924,8 +1005,8 @@
                 <div class="border-t border-outline-variant pt-5">
 
                     <div class="mb-4 flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                            <x-icon name="check_circle" class="h-5 w-5" />
+                        <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                            <x-icon name="check_circle" class="h-6 w-6" />
                         </div>
 
                         <div>
@@ -946,8 +1027,9 @@
                         </p>
 
                         <ul class="mt-2 space-y-1 text-xs text-on-surface-variant">
-                            <li>• Jumlah tahu baik wajib lebih dari 0.</li>
-                            <li>• Jumlah tahu reject wajib diisi, tetapi boleh 0.</li>
+                            <li>• Isi hanya jenis tahu yang benar-benar diproduksi.</li>
+                            <li>• Jika suatu jenis tahu tidak diproduksi, kedua kolomnya boleh dikosongkan.</li>
+                            <li>• Jika diisi, minimal jumlah tahu baik atau reject harus lebih dari 0.</li>
                             <li>• Hanya jumlah tahu baik yang ditambahkan ke stok produk.</li>
                         </ul>
                     </div>
@@ -967,8 +1049,8 @@
 
 
                                 <div class="mb-4 flex items-center gap-3">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                                        <x-icon name="inventory_2" class="h-5 w-5" />
+                                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                                        <x-icon name="inventory_2" class="h-6 w-6" />
                                     </div>
 
                                     <div>
@@ -996,8 +1078,7 @@
                                             type="number"
                                             min="0.01"
                                             step="0.01"
-                                            required
-                                            placeholder="Contoh: 10"
+                                            placeholder="Kosongkan jika tidak diproduksi"
                                             :value="old('hasil.' . $i . '.jumlah_baik')"
                                         />
                                     </x-field>
@@ -1014,9 +1095,8 @@
                                             type="number"
                                             min="0"
                                             step="0.01"
-                                            required
-                                            placeholder="Contoh: 0"
-                                            :value="old('hasil.' . $i . '.jumlah_reject', 0)"
+                                            placeholder="Kosongkan jika tidak diproduksi"
+                                            :value="old('hasil.' . $i . '.jumlah_reject')"
                                         />
                                     </x-field>
 
@@ -1035,8 +1115,8 @@
                 <div class="border-t border-outline-variant pt-5">
 
                     <div class="mb-3 flex items-center gap-2">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                            <x-icon name="fact_check" class="h-5 w-5" />
+                        <div class="flex h-11 w-11 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                            <x-icon name="fact_check" class="h-6 w-6" />
                         </div>
 
                         <h3 class="font-semibold text-on-surface">
@@ -1098,8 +1178,8 @@
         >
 
             <div class="mb-4 flex items-start gap-3 rounded-tm-md bg-error-container/50 p-3">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-tm-md bg-error-container text-on-error-container">
-                    <x-icon name="warning" class="h-5 w-5" />
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-tm-md bg-error-container text-on-error-container">
+                    <x-icon name="warning" class="h-6 w-6" />
                 </div>
 
                 <p class="text-sm text-on-error-container">
@@ -1173,8 +1253,8 @@
                             <tr class="{{ $i % 2 === 0 ? 'bg-surface' : 'bg-surface-container-low/40' }}">
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-2">
-                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                                            <x-icon name="inventory_2" class="h-4 w-4" />
+                                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                                            <x-icon name="inventory_2" class="h-6 w-6" />
                                         </div>
                                         <div>
                                             <p class="font-semibold text-on-surface">
@@ -1231,8 +1311,8 @@
             title="Catatan awal"
         >
             <div class="flex items-start gap-3">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                    <x-icon name="receipt_long" class="h-5 w-5" />
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                    <x-icon name="receipt_long" class="h-6 w-6" />
                 </div>
 
                 <p class="whitespace-pre-line text-body-md text-on-surface">
@@ -1254,8 +1334,8 @@
             title="Catatan akhir"
         >
             <div class="flex items-start gap-3">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
-                    <x-icon name="fact_check" class="h-5 w-5" />
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-tm-md bg-secondary-container text-on-secondary-container">
+                    <x-icon name="fact_check" class="h-6 w-6" />
                 </div>
 
                 <p class="whitespace-pre-line text-body-md text-on-surface">

@@ -48,7 +48,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | ADMIN: REGISTRASI AKUN
+    | ADMIN: REGISTRASI DAN MANAJEMEN PENGGUNA
     |--------------------------------------------------------------------------
     */
 
@@ -57,11 +57,39 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         ->name('admin.')
         ->group(function () {
 
+            // Menampilkan form tambah pengguna
             Route::get('/register', [RegisteredUserController::class, 'create'])
                 ->name('register.create');
 
+            // Menyimpan pengguna baru
             Route::post('/register', [RegisteredUserController::class, 'store'])
                 ->name('register.store');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | MANAJEMEN PENGGUNA
+            |--------------------------------------------------------------------------
+            */
+
+            // Menampilkan seluruh pengguna
+            Route::get('/pengguna', [RegisteredUserController::class, 'index'])
+                ->name('users.index');
+
+            // Menampilkan form edit pengguna
+            Route::get('/pengguna/{user}/edit', [RegisteredUserController::class, 'edit'])
+                ->whereNumber('user')
+                ->name('users.edit');
+
+            // Memperbarui data pengguna
+            Route::put('/pengguna/{user}', [RegisteredUserController::class, 'update'])
+                ->whereNumber('user')
+                ->name('users.update');
+
+            // Menghapus pengguna
+            Route::delete('/pengguna/{user}', [RegisteredUserController::class, 'destroy'])
+                ->whereNumber('user')
+                ->name('users.destroy');
         });
 
 

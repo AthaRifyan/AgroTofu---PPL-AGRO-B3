@@ -230,19 +230,34 @@ class ProduksiService
                 );
             }
 
-            if (empty($hasil)) {
+
+            $hasilTerisi = collect($hasil)
+                ->filter(function ($row) {
+                    $baikKosong = ! isset($row['jumlah_baik'])
+                        || $row['jumlah_baik'] === '';
+
+                    $rejectKosong = ! isset($row['jumlah_reject'])
+                        || $row['jumlah_reject'] === '';
+
+                    // Lewati produk yang tidak diisi sama sekali.
+                    return ! ($baikKosong && $rejectKosong);
+                })
+                ->values()
+                ->all();
+
+            if (empty($hasilTerisi)) {
                 throw new DomainException(
-                    'Isi minimal satu hasil produksi.'
+                    'Isi minimal satu jenis hasil produksi.'
                 );
             }
 
-            $ids = collect($hasil)
+            $ids = collect($hasilTerisi)
                 ->pluck('produk_id')
                 ->map(fn ($id) => (int) $id)
                 ->unique()
                 ->values();
 
-            if ($ids->count() !== count($hasil)) {
+            if ($ids->count() !== count($hasilTerisi)) {
                 throw new DomainException(
                     'Produk yang sama tidak boleh dimasukkan dua kali.'
                 );
@@ -266,21 +281,22 @@ class ProduksiService
             $totalBaik = 0;
             $totalReject = 0;
 
-            foreach ($hasil as $row) {
+            foreach ($hasilTerisi as $row) {
                 $produk = $produkModels->get((int) $row['produk_id']);
 
-                $baik = (float) $row['jumlah_baik'];
+                $baik = (float) ($row['jumlah_baik'] ?? 0);
                 $reject = (float) ($row['jumlah_reject'] ?? 0);
 
-                if ($baik <= 0) {
+                if ($baik < 0 || $reject < 0) {
                     throw new DomainException(
-                        "Jumlah tahu baik untuk produk {$produk->nama} harus lebih dari nol."
+                        "Jumlah hasil produksi {$produk->nama} tidak boleh negatif."
                     );
                 }
 
-                if ($reject < 0) {
+                // Minimal salah satu hasil harus lebih dari nol.
+                if ($baik <= 0 && $reject <= 0) {
                     throw new DomainException(
-                        "Jumlah tahu reject untuk produk {$produk->nama} tidak boleh negatif."
+                        "Isi jumlah tahu baik atau reject untuk produk {$produk->nama}."
                     );
                 }
 
@@ -293,6 +309,7 @@ class ProduksiService
                     'catatan' => $data['catatan_aktual'] ?? null,
                 ]);
 
+                // Hanya tahu baik yang masuk stok produk.
                 if ($baik > 0) {
                     $this->stok->masukProduk(
                         $produk,
