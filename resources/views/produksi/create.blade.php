@@ -435,24 +435,27 @@
             // Memeriksa kelengkapan form sebelum dikirim.
             validasiForm() {
                 if (this.beratUtama <= 0) {
-                    alert(
-                        'Tambahkan minimal satu bahan berkategori utama (kedelai).'
+                    window.swalAlert(
+                        'Tambahkan minimal satu bahan berkategori utama (kedelai).',
+                        { title: 'Bahan utama belum diisi' }
                     );
 
                     return false;
                 }
 
                 if (this.adaStokTidakCukup()) {
-                    alert(
-                        'Ada jumlah bahan yang melebihi stok tersedia. Periksa kembali.'
+                    window.swalAlert(
+                        'Ada jumlah bahan yang melebihi stok tersedia. Periksa kembali.',
+                        { title: 'Stok tidak mencukupi' }
                     );
 
                     return false;
                 }
 
                 if (this.adaBahanDuplikat()) {
-                    alert(
-                        'Bahan yang sama tidak boleh dimasukkan lebih dari satu kali.'
+                    window.swalAlert(
+                        'Bahan yang sama tidak boleh dimasukkan lebih dari satu kali.',
+                        { title: 'Bahan duplikat' }
                     );
 
                     return false;
@@ -460,16 +463,18 @@
 
                 for (const row of this.rows) {
                     if (!row.bahan_baku_id || !row.jumlah) {
-                        alert(
-                            'Lengkapi semua pilihan bahan dan jumlah penggunaannya.'
+                        window.swalAlert(
+                            'Lengkapi semua pilihan bahan dan jumlah penggunaannya.',
+                            { title: 'Data belum lengkap' }
                         );
 
                         return false;
                     }
 
                     if (Number(row.jumlah) <= 0) {
-                        alert(
-                            'Jumlah bahan harus lebih besar dari nol.'
+                        window.swalAlert(
+                            'Jumlah bahan harus lebih besar dari nol.',
+                            { title: 'Jumlah tidak valid' }
                         );
 
                         return false;

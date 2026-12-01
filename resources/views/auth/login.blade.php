@@ -26,7 +26,7 @@
     </div>
 
     {{-- Header --}}
-    <div class="mb-8 animate-slide-right" style="animation-delay:50ms">
+    <div class="mb-8 animate-fade-up lg:animate-slide-right" style="animation-delay:50ms">
         <div class="mb-3 inline-flex items-center gap-2 rounded-tm-lg bg-surface-container-high px-3 py-1 text-label-sm text-on-surface-variant animate-pop" style="animation-delay:100ms">
             <x-icon name="factory" class="text-[15px] text-secondary" />
             <span>Portal Operasional Produksi</span>

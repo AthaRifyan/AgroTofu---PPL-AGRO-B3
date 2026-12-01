@@ -4,7 +4,11 @@
     <x-page-header :title="$bahanBaku->nama" eyebrow="Gudang" :subtitle="$bahanBaku->kode . ' · ' . ucfirst($bahanBaku->kategori)" :back="route('bahan-baku.index')">
         <x-slot:actions>
             <x-btn :href="route('bahan-baku.edit', $bahanBaku)" variant="secondary" icon="edit">Ubah</x-btn>
-            <form method="POST" action="{{ route('bahan-baku.destroy', $bahanBaku) }}" onsubmit="return confirm('Hapus bahan baku ini?')">
+            <form method="POST" action="{{ route('bahan-baku.destroy', $bahanBaku) }}"
+                  data-confirm="Hapus bahan baku ini?"
+                  data-confirm-title="Hapus bahan baku?"
+                  data-confirm-button="Ya, hapus"
+                  data-confirm-tone="danger">
                 @csrf @method('DELETE')
                 <x-btn variant="danger" icon="delete">Hapus</x-btn>
             </form>

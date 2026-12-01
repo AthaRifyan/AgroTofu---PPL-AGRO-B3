@@ -99,7 +99,10 @@
                             <form
                                 method="POST"
                                 action="{{ route('admin.users.destroy', $item) }}"
-                                onsubmit="return confirm('Yakin ingin menghapus akun {{ $item->name }}?')"
+                                data-confirm="Yakin ingin menghapus akun {{ $item->name }}?"
+                                data-confirm-title="Hapus akun?"
+                                data-confirm-button="Ya, hapus"
+                                data-confirm-tone="danger"
                                 class="flex flex-1"
                             >
                                 @csrf
@@ -215,7 +218,10 @@
                                 <form
                                     method="POST"
                                     action="{{ route('admin.users.destroy', $item) }}"
-                                    onsubmit="return confirm('Yakin ingin menghapus akun {{ $item->name }}?')"
+                                    data-confirm="Yakin ingin menghapus akun {{ $item->name }}?"
+                                    data-confirm-title="Hapus akun?"
+                                    data-confirm-button="Ya, hapus"
+                                    data-confirm-tone="danger"
                                 >
                                     @csrf
                                     @method('DELETE')

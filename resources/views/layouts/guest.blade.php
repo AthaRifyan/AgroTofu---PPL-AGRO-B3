@@ -11,8 +11,8 @@
         <!-- Font & ikon dimuat lokal lewat Vite (lihat resources/css/app.css) -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-surface font-sans text-on-surface antialiased">
-        <div class="flex min-h-screen flex-col lg:flex-row">
+    <body class="bg-surface font-sans text-on-surface antialiased overflow-x-hidden">
+        <div class="flex min-h-screen flex-col overflow-x-hidden lg:flex-row">
 
             {{-- PANEL KIRI: brand & ringkasan fitur (hanya tampil di layar lebar) --}}
             <aside class="relative hidden overflow-hidden bg-surface-container-low p-14 lg:flex lg:w-[52%] lg:flex-col lg:justify-between
@@ -70,8 +70,8 @@
             </aside>
 
             {{-- PANEL KANAN: konten halaman (form login, dll.) --}}
-            <main class="auth flex w-full flex-col items-center justify-center px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-12 lg:w-[48%] lg:p-16
-                animate-slide-right">
+            <main class="auth flex w-full flex-col items-center justify-center overflow-x-hidden px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-12 lg:w-[48%] lg:p-16
+                animate-fade-in lg:animate-slide-right">
                 <div class="w-full max-w-md">
                     {{ $slot }}
                 </div>

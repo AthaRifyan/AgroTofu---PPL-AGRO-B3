@@ -22,12 +22,16 @@
 
     html {
         -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     body {
         @apply text-on-surface;
         background-color: #e8e2d9;
         overscroll-behavior: none;
+        overflow-x: hidden;
+        overflow-x: clip;
     }
 }
 
@@ -238,6 +242,112 @@
         transform: scale(4);
         opacity: 0;
     }
+}
+
+/* ============================================================
+   SWEETALERT2 — tema AgroTofu AI
+   ============================================================ */
+.swal2-container .agro-swal-popup {
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    width: min(26rem, calc(100vw - 2rem));
+    border: 1px solid #ffe3cc;
+    box-shadow: 0 20px 25px -5px rgb(45 22 0 / 0.14), 0 8px 10px -6px rgb(45 22 0 / 0.08);
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.swal2-container .agro-swal-title {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    color: #2d1600;
+    padding-top: 0.35rem;
+}
+
+.swal2-container .agro-swal-text {
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: #514533;
+}
+
+.swal2-container .agro-swal-actions {
+    gap: 0.625rem;
+    width: 100%;
+    justify-content: center;
+    margin-top: 1.25rem;
+}
+
+.swal2-container .agro-swal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.swal2-container .agro-swal-btn:active {
+    transform: scale(0.98);
+}
+
+.swal2-container .agro-swal-btn:focus-visible {
+    outline: 2px solid #904d00;
+    outline-offset: 2px;
+}
+
+.swal2-container .agro-swal-btn-primary {
+    background-color: #f2a900;
+    color: #614200;
+    box-shadow: 0 1px 2px rgb(45 22 0 / 0.08);
+}
+
+.swal2-container .agro-swal-btn-primary:hover {
+    background-color: #ff9734;
+    color: #2d1600;
+}
+
+.swal2-container .agro-swal-btn-danger {
+    background-color: #ba1a1a;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgb(45 22 0 / 0.1);
+}
+
+.swal2-container .agro-swal-btn-danger:hover {
+    background-color: #93000a;
+}
+
+.swal2-container .agro-swal-btn-cancel {
+    background-color: #fff1e7;
+    color: #514533;
+}
+
+.swal2-container .agro-swal-btn-cancel:hover {
+    background-color: #ffe3cc;
+    color: #2d1600;
+}
+
+.swal2-container .swal2-icon.swal2-warning {
+    border-color: #f2a900;
+    color: #904d00;
+}
+
+.swal2-container .swal2-icon.swal2-question {
+    border-color: #d6c4ac;
+    color: #7f5700;
+}
+
+.swal2-container .swal2-icon.swal2-error {
+    border-color: #ba1a1a;
+    color: #ba1a1a;
+}
+
+.swal2-container .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+    background-color: #ba1a1a;
 }
 
 @media (prefers-reduced-motion: reduce) {

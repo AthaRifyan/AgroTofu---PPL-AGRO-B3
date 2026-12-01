@@ -1,6 +1,102 @@
 import Alpine from 'alpinejs';
+import Swal from 'sweetalert2';
 
 window.Alpine = Alpine;
+
+/* ============================================================
+   SWEETALERT2 — konfirmasi & notifikasi bertema AgroTofu AI
+   ============================================================ */
+const AgroSwal = Swal.mixin({
+    buttonsStyling: false,
+    reverseButtons: true,
+    heightAuto: false,
+    background: '#ffffff',
+    color: '#2d1600',
+    backdrop: 'rgba(74, 40, 0, 0.45)',
+    customClass: {
+        popup: 'agro-swal-popup',
+        title: 'agro-swal-title',
+        htmlContainer: 'agro-swal-text',
+        actions: 'agro-swal-actions',
+        confirmButton: 'agro-swal-btn agro-swal-btn-primary',
+        cancelButton: 'agro-swal-btn agro-swal-btn-cancel',
+    },
+});
+
+window.Swal = AgroSwal;
+
+window.swalAlert = (message, options = {}) => AgroSwal.fire({
+    icon: options.icon || 'warning',
+    title: options.title || 'Perhatian',
+    text: message,
+    confirmButtonText: options.confirmButtonText || 'Mengerti',
+    customClass: {
+        popup: 'agro-swal-popup',
+        title: 'agro-swal-title',
+        htmlContainer: 'agro-swal-text',
+        actions: 'agro-swal-actions',
+        confirmButton: 'agro-swal-btn agro-swal-btn-primary',
+    },
+});
+
+window.swalConfirm = (message, options = {}) => {
+    const danger = options.tone !== 'primary';
+    return AgroSwal.fire({
+        icon: options.icon || (danger ? 'warning' : 'question'),
+        title: options.title || 'Konfirmasi',
+        text: message,
+        showCancelButton: true,
+        confirmButtonText: options.confirmText || 'Ya, lanjutkan',
+        cancelButtonText: options.cancelText || 'Batal',
+        focusCancel: danger,
+        customClass: {
+            popup: 'agro-swal-popup',
+            title: 'agro-swal-title',
+            htmlContainer: 'agro-swal-text',
+            actions: 'agro-swal-actions',
+            confirmButton: `agro-swal-btn ${danger ? 'agro-swal-btn-danger' : 'agro-swal-btn-primary'}`,
+            cancelButton: 'agro-swal-btn agro-swal-btn-cancel',
+        },
+    });
+};
+
+/* Intersep semua <form data-confirm="..."> sebelum Alpine loading & NProgress berjalan */
+document.addEventListener('submit', async (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const message = form.dataset.confirm;
+    if (!message) return;
+
+    if (form.dataset.swalConfirmed === '1') {
+        delete form.dataset.swalConfirmed;
+        return;
+    }
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const submitter = e.submitter;
+    const result = await window.swalConfirm(message, {
+        title: form.dataset.confirmTitle || 'Konfirmasi',
+        confirmText: form.dataset.confirmButton || 'Ya, lanjutkan',
+        cancelText: form.dataset.confirmCancel || 'Batal',
+        tone: form.dataset.confirmTone || 'danger',
+        icon: form.dataset.confirmIcon || undefined,
+    });
+
+    if (result.isConfirmed) {
+        form.dataset.swalConfirmed = '1';
+        try {
+            if (submitter && submitter.isConnected && !submitter.disabled) {
+                form.requestSubmit(submitter);
+            } else {
+                form.requestSubmit();
+            }
+        } catch {
+            form.submit();
+        }
+    }
+}, true);
 
 /* ============================================================
    NPROGRESS — loading bar saat navigasi antar halaman

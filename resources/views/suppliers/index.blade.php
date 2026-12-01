@@ -37,7 +37,11 @@
                     </div>
                     <div class="flex gap-2 md:justify-end">
                         <x-btn :href="route('suppliers.edit', $s)" variant="secondary" size="sm" icon="edit">Ubah</x-btn>
-                        <form method="POST" action="{{ route('suppliers.destroy', $s) }}" onsubmit="return confirm('Hapus supplier ini?')">
+                        <form method="POST" action="{{ route('suppliers.destroy', $s) }}"
+                              data-confirm="Hapus supplier ini?"
+                              data-confirm-title="Hapus supplier?"
+                              data-confirm-button="Ya, hapus"
+                              data-confirm-tone="danger">
                             @csrf @method('DELETE')
                             <x-btn variant="secondary-danger" size="sm" icon="delete" aria-label="Hapus {{ $s->nama }}">Hapus</x-btn>
                         </form>

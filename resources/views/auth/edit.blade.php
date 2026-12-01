@@ -94,7 +94,7 @@
                 />
 
                 <p class="text-body-sm text-on-surface-variant">
-                    Kosongkan jika tidak ingin mengganti password.
+                    jika tidak ingin mengganti password tulis pasword lama.
                 </p>
 
                 <x-input-error :messages="$errors->get('password')" />
@@ -112,6 +112,11 @@
                     name="password_confirmation"
                     autocomplete="new-password"
                 />
+                
+                <p class="text-body-sm text-on-surface-variant">
+                    jika tidak ingin mengganti password tulis pasword lama.
+                </p>
+
             </div>
 
             {{-- STATUS AKTIF --}}

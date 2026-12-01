@@ -938,7 +938,10 @@
                 method="POST"
                 action="{{ route('produksi.selesaikan', $produksi) }}"
                 class="space-y-5"
-                onsubmit="return confirm('Selesaikan laporan batch ini? Data yang disimpan tidak dapat diubah.')"
+                data-confirm="Selesaikan laporan batch ini? Data yang disimpan tidak dapat diubah."
+                data-confirm-title="Selesaikan laporan?"
+                data-confirm-button="Ya, selesaikan"
+                data-confirm-tone="primary"
             >
                 @csrf
 
@@ -1192,7 +1195,10 @@
             <form
                 method="POST"
                 action="{{ route('produksi.batal-laporan', $produksi) }}"
-                onsubmit="return confirm('Yakin membatalkan batch? Stok bahan baku akan dikembalikan.')"
+                data-confirm="Yakin membatalkan batch? Stok bahan baku akan dikembalikan."
+                data-confirm-title="Batalkan batch?"
+                data-confirm-button="Ya, batalkan"
+                data-confirm-tone="danger"
                 class="space-y-3"
             >
                 @csrf
@@ -1213,8 +1219,7 @@
 
                 <x-btn
                     type="submit"
-                    color="danger"
-                    variant="secondary"
+                    variant="danger"
                     icon="cancel"
                 >
                     Batalkan batch

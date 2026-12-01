@@ -59,7 +59,9 @@
                     const sisa = this.maxFoto - this.fotos.length;
 
                     if (fileDipilih.length > sisa) {
-                        alert('Maksimal ' + this.maxFoto + ' foto untuk setiap pemindaian. Hanya ' + sisa + ' foto yang dapat ditambahkan.');
+                        window.swalAlert('Maksimal ' + this.maxFoto + ' foto untuk setiap pemindaian. Hanya ' + sisa + ' foto yang dapat ditambahkan.', {
+                            title: 'Batas foto tercapai',
+                        });
                     }
 
                     const fileDitambahkan = fileDipilih.slice(0, Math.max(0, sisa));
@@ -96,12 +98,17 @@
 
                 async bukaKamera() {
                     if (this.fotos.length >= this.maxFoto) {
-                        alert('Jumlah foto sudah mencapai batas maksimal.');
+                        window.swalAlert('Jumlah foto sudah mencapai batas maksimal.', {
+                            title: 'Batas foto tercapai',
+                        });
                         return;
                     }
 
                     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                        alert('Browser tidak mendukung akses kamera langsung. Pastikan website dibuka melalui HTTPS atau localhost dan gunakan browser terbaru.');
+                        window.swalAlert('Browser tidak mendukung akses kamera langsung. Pastikan website dibuka melalui HTTPS atau localhost dan gunakan browser terbaru.', {
+                            title: 'Kamera tidak didukung',
+                            icon: 'error',
+                        });
                         return;
                     }
 
@@ -135,13 +142,25 @@
                         console.error('Kesalahan akses kamera:', error);
 
                         if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-                            alert('Akses kamera ditolak. Izinkan penggunaan kamera melalui pengaturan izin browser.');
+                            window.swalAlert('Akses kamera ditolak. Izinkan penggunaan kamera melalui pengaturan izin browser.', {
+                                title: 'Izin kamera ditolak',
+                                icon: 'error',
+                            });
                         } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
-                            alert('Kamera tidak ditemukan pada perangkat ini.');
+                            window.swalAlert('Kamera tidak ditemukan pada perangkat ini.', {
+                                title: 'Kamera tidak ditemukan',
+                                icon: 'error',
+                            });
                         } else if (error.name === 'NotReadableError') {
-                            alert('Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut lalu coba kembali.');
+                            window.swalAlert('Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut lalu coba kembali.', {
+                                title: 'Kamera sedang dipakai',
+                                icon: 'error',
+                            });
                         } else {
-                            alert('Kamera tidak dapat dibuka. Pastikan website menggunakan HTTPS dan izin kamera telah diberikan.');
+                            window.swalAlert('Kamera tidak dapat dibuka. Pastikan website menggunakan HTTPS dan izin kamera telah diberikan.', {
+                                title: 'Kamera gagal dibuka',
+                                icon: 'error',
+                            });
                         }
 
                         this.tutupKamera();
@@ -150,12 +169,16 @@
 
                 ambilFoto() {
                     if (!this.kameraStream || !this.$refs.videoKamera) {
-                        alert('Kamera belum siap. Silakan coba kembali.');
+                        window.swalAlert('Kamera belum siap. Silakan coba kembali.', {
+                            title: 'Kamera belum siap',
+                        });
                         return;
                     }
 
                     if (this.fotos.length >= this.maxFoto) {
-                        alert('Jumlah foto sudah mencapai batas maksimal.');
+                        window.swalAlert('Jumlah foto sudah mencapai batas maksimal.', {
+                            title: 'Batas foto tercapai',
+                        });
                         this.tutupKamera();
                         return;
                     }
@@ -163,7 +186,9 @@
                     const video = this.$refs.videoKamera;
 
                     if (!video.videoWidth || !video.videoHeight) {
-                        alert('Tampilan kamera belum siap. Tunggu sebentar lalu coba kembali.');
+                        window.swalAlert('Tampilan kamera belum siap. Tunggu sebentar lalu coba kembali.', {
+                            title: 'Kamera belum siap',
+                        });
                         return;
                     }
 
@@ -191,7 +216,10 @@
 
                     canvas.toBlob(blob => {
                         if (!blob) {
-                            alert('Gagal mengambil foto. Silakan coba kembali.');
+                            window.swalAlert('Gagal mengambil foto. Silakan coba kembali.', {
+                                title: 'Gagal mengambil foto',
+                                icon: 'error',
+                            });
                             return;
                         }
 
@@ -271,7 +299,9 @@
                 validasiSubmit(event) {
                     if (this.fotos.length === 0) {
                         event.preventDefault();
-                        alert('Silakan ambil foto menggunakan kamera atau pilih foto dari galeri terlebih dahulu.');
+                        window.swalAlert('Silakan ambil foto menggunakan kamera atau pilih foto dari galeri terlebih dahulu.', {
+                            title: 'Foto belum dipilih',
+                        });
                         return;
                     }
 

@@ -33,7 +33,11 @@
                     <div class="hidden md:block"><x-badge :tone="$p->is_active ? 'success' : 'neutral'" :dot="true">{{ $p->is_active ? 'Aktif' : 'Nonaktif' }}</x-badge></div>
                     <div class="flex gap-2 md:justify-end">
                         <x-btn :href="route('produk.edit', $p)" variant="secondary" size="sm" icon="edit">Ubah</x-btn>
-                        <form method="POST" action="{{ route('produk.destroy', $p) }}" onsubmit="return confirm('Hapus produk ini?')">
+                        <form method="POST" action="{{ route('produk.destroy', $p) }}"
+                              data-confirm="Hapus produk ini?"
+                              data-confirm-title="Hapus produk?"
+                              data-confirm-button="Ya, hapus"
+                              data-confirm-tone="danger">
                             @csrf @method('DELETE')
                             <x-btn variant="secondary-danger" size="sm" icon="delete" aria-label="Hapus {{ $p->nama }}">Hapus</x-btn>
                         </form>

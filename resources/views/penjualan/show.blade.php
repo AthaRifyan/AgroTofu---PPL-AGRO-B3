@@ -6,7 +6,11 @@
             <x-status-badge :status="$penjualan->status" />
             <x-btn type="button" variant="secondary" icon="receipt" onclick="window.print()" class="no-print">Cetak</x-btn>
             @unless ($batal)
-                <form method="POST" action="{{ route('penjualan.batal', $penjualan) }}" class="no-print" onsubmit="return confirm('Batalkan nota ini? Stok produk akan dikembalikan.')">
+                <form method="POST" action="{{ route('penjualan.batal', $penjualan) }}" class="no-print"
+                      data-confirm="Batalkan nota ini? Stok produk akan dikembalikan."
+                      data-confirm-title="Batalkan nota?"
+                      data-confirm-button="Ya, batalkan"
+                      data-confirm-tone="danger">
                     @csrf
                     <x-btn variant="danger" icon="cancel">Batalkan nota</x-btn>
                 </form>

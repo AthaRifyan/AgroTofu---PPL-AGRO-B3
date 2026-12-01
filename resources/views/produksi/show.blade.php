@@ -13,11 +13,19 @@
         <x-slot:actions>
             <x-status-badge :status="$produksi->status" />
             @if ($kelola && $status === 'terjadwal')
-                <form method="POST" action="{{ route('produksi.mulai', $produksi) }}" onsubmit="return confirm('Mulai batch ini? Stok bahan baku akan langsung dikurangi.')">
+                <form method="POST" action="{{ route('produksi.mulai', $produksi) }}"
+                      data-confirm="Mulai batch ini? Stok bahan baku akan langsung dikurangi."
+                      data-confirm-title="Mulai batch produksi?"
+                      data-confirm-button="Ya, mulai"
+                      data-confirm-tone="primary">
                     @csrf
                     <x-btn icon="play_arrow">Mulai batch</x-btn>
                 </form>
-                <form method="POST" action="{{ route('produksi.batal', $produksi) }}" onsubmit="return confirm('Batalkan jadwal produksi ini?')">
+                <form method="POST" action="{{ route('produksi.batal', $produksi) }}"
+                      data-confirm="Batalkan jadwal produksi ini?"
+                      data-confirm-title="Batalkan jadwal?"
+                      data-confirm-button="Ya, batalkan"
+                      data-confirm-tone="danger">
                     @csrf
                     <x-btn variant="secondary" icon="cancel">Batalkan</x-btn>
                 </form>
@@ -232,7 +240,10 @@
             @endunless
 
             <form method="POST" action="{{ route('produksi.hasil.store', $produksi) }}" class="flex flex-col gap-4"
-                  onsubmit="return confirm('Simpan hasil dan selesaikan batch ini?')"
+                  data-confirm="Simpan hasil dan selesaikan batch ini?"
+                  data-confirm-title="Selesaikan batch?"
+                  data-confirm-button="Ya, simpan"
+                  data-confirm-tone="primary"
                   x-data="{ loading: false }" x-on:submit="loading = true" x-on:pageshow.window="loading = false">
                 @csrf
 
